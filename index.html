@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rappelle-moi</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rappelle-moi">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F2F2F7">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#F2F2F7;--surface:#fff;--ink:#1C1C1E;--onInk:#fff;--muted:#8E8E93;--sec:#6C6C70;--ter:#AEAEB2;--text2:#3A3A3C;--line2:#C7C7CC;--fill:#E9E9EE;--hair:rgba(0,0,0,.06);--hair2:rgba(0,0,0,.12);--sep:rgba(60,60,67,.2);--seg:#fff;--blue:#2F6BFF;--blueSoft:#E6EEFF;--bluePanel:#EEF3FF;--blueText:#1F56D9;--purple:#8E5CF0;--purpleSoft:#F1EAFE;--purplePanel:#F5F0FE;--purpleText:#6B3FD1;--green:#2E9E68;--greenSoft:#DDF1E6;--greenPanel:#EAF6EF;--greenText:#217A4F;--red:#E5484D;--bg0:rgba(242,242,247,0)}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#000;--bg0:rgba(0,0,0,0);--surface:#1C1C1E;--ink:#fff;--onInk:#000;--sec:#AEAEB2;--ter:#636366;--text2:#E5E5EA;--line2:#48484A;--fill:#2C2C2E;--hair:rgba(255,255,255,.07);--hair2:rgba(255,255,255,.16);--sep:rgba(84,84,88,.65);--seg:#636366;--blueSoft:rgba(47,107,255,.22);--bluePanel:rgba(47,107,255,.14);--blueText:#86ABFF;--purpleSoft:rgba(142,92,240,.26);--purplePanel:rgba(142,92,240,.14);--purpleText:#C5ABFF;--greenSoft:rgba(46,158,104,.28);--greenPanel:rgba(46,158,104,.14);--greenText:#62D79C;--red:#FF6369}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;border:none;background:none;padding:0}
+input,textarea{font:inherit;color:var(--ink);outline:none}
+.disp{font-family:-apple-system,'SF Pro Display',sans-serif}
+.scr{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.scr::-webkit-scrollbar{display:none}
+svg{flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#home{padding:calc(env(safe-area-inset-top) + 18px) 0 calc(env(safe-area-inset-bottom) + 130px)}
+.hd{padding:0 22px;display:flex;flex-direction:column;gap:4px}
+.hd .d{font-weight:500;font-size:15px;color:var(--muted)}
+.hd h1{margin:0;font-size:36px;line-height:1.05;font-weight:700;letter-spacing:-.8px}
+.hd .s{font-size:15px;color:var(--sec)}
+#week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:0 14px;margin-top:18px}
+#week button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 8px;border-radius:18px;transition:background .2s}
+#week .l{font-size:12px;font-weight:500;color:var(--ter)}
+#week .n{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}
+#week .dot{width:5px;height:5px;border-radius:50%}
+#week .on{background:var(--ink)}#week .on .l,#week .on .n{color:var(--onInk)}
+#chips{display:flex;gap:8px;overflow-x:auto;padding:0 22px;margin-top:16px;scrollbar-width:none}
+#chips::-webkit-scrollbar{display:none}
+#chips button{flex:none;height:36px;padding:0 15px;border-radius:18px;border:1px solid var(--hair2);background:var(--surface);font-weight:500;font-size:14px}
+#chips .on{background:var(--ink);color:var(--onInk);border-color:var(--ink)}
+.sec{padding:0 16px;margin-top:26px}
+.sec .h{display:flex;justify-content:space-between;align-items:baseline;padding:0 4px 8px}
+.sec .h b{font-size:22px;font-weight:700;letter-spacing:-.3px}
+.sec .h span{font-size:15px;color:var(--muted)}
+.list{background:var(--surface);border-radius:14px;overflow:hidden}
+.row{display:flex;gap:12px;padding-left:16px;cursor:pointer}
+.row:active{background:var(--fill)}
+.chk{width:26px;height:26px;margin-top:11px;border-radius:50%;border:1.5px solid var(--line2);display:grid;place-items:center;color:var(--onInk)}
+.row.done{opacity:.55}.row.done .chk{background:var(--ink);border-color:var(--ink)}
+.row.done .t{text-decoration:line-through}
+.rb{flex:1;display:flex;gap:12px;padding:11px 16px 11px 0;border-top:.5px solid var(--sep)}
+.row:first-child .rb{border-top:none}
+.rb .c{flex:1;display:flex;flex-direction:column;gap:2px}
+.t{font-size:17px;line-height:1.3}
+.nt{font-size:15px;color:var(--sec);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:14px;color:var(--sec);margin-top:3px;align-items:center}
+.meta span{display:flex;align-items:center;gap:3px}
+.thumb{width:48px;height:48px;border-radius:9px;object-fit:cover;align-self:center;background:var(--fill)}
+.empty{padding:70px 40px;text-align:center}
+.empty b{display:block;font-size:20px;margin-bottom:6px}.empty span{color:var(--muted);font-size:15px}
+#bar{position:absolute;left:0;right:0;bottom:0;padding:30px 18px calc(env(safe-area-inset-bottom) + 18px);background:linear-gradient(to bottom,var(--bg0),var(--bg) 45%);display:flex;gap:10px}
+#bar button{height:60px;border-radius:30px;background:var(--surface);box-shadow:0 6px 20px var(--hair),0 0 0 1px var(--hair);display:flex;align-items:center;justify-content:center}
+#bNew{flex:1;justify-content:flex-start!important;gap:12px;padding:0 20px;font-weight:500;font-size:17px;color:var(--muted)}
+#bPhoto,#bMic{width:60px;flex:none}
+#bMic{background:var(--blue)!important;color:#fff;box-shadow:0 8px 22px rgba(47,107,255,.35)!important}
+</style>
+<div id="app" style="position:fixed;inset:0;overflow:hidden">
+<div id="home" class="scr">
+  <div class="hd"><div class="d" id="hDate"></div><h1 class="disp" id="hTitle">Aujourd'hui</h1><div class="s" id="hSum"></div></div>
+  <div id="week"></div>
+  <div id="chips"></div>
+  <div id="sections"></div>
+</div>
+<div id="bar">
+  <button id="bNew" aria-label="Nouveau rappel"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2F6BFF" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nouveau rappel…</button>
+  <button id="bPhoto" aria-label="Rappel avec photo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6.5" width="18" height="13.5" rx="3.5"/><circle cx="12" cy="13.2" r="3.6"/><path d="M8.5 6.5l1.4-2.5h4.2l1.4 2.5"/></svg></button>
+  <button id="bMic" aria-label="Enregistrer un mémo vocal"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+</div>
+
+<style>
+#detail{position:absolute;inset:0;background:var(--bg);transform:translateX(105%);transition:transform .4s cubic-bezier(.2,.85,.25,1);z-index:5}
+#detail.open{transform:none}
+#detail .scr{padding:calc(env(safe-area-inset-top) + 10px) 0 calc(env(safe-area-inset-bottom) + 120px)}
+.back{height:44px;margin:0 14px;padding:0 16px 0 10px;border-radius:22px!important;background:var(--surface)!important;box-shadow:0 0 0 1px var(--hair);display:inline-flex!important;align-items:center;gap:4px;font-weight:500}
+.dh{padding:22px 22px 0;display:flex;flex-direction:column;gap:10px}
+.dh h2{margin:0;font-size:32px;line-height:1.08;letter-spacing:-.6px}
+.dh .w{display:flex;flex-wrap:wrap;gap:14px;font-size:15px;color:var(--sec)}
+.dh .w span{display:flex;gap:6px;align-items:center}
+.dh .n{font-size:17px;line-height:1.5;color:var(--text2);white-space:pre-wrap}
+.cards{padding:20px 14px 0;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--surface);border-radius:24px;padding:16px;box-shadow:0 0 0 1px var(--hair);display:flex;flex-direction:column;gap:12px}
+.lbl{font-size:13px;font-weight:600;letter-spacing:.3px;text-transform:uppercase}
+.card audio{width:100%}
+.photo{width:100%;max-height:360px;object-fit:cover;border-radius:24px;display:block}
+.bubble{align-self:flex-end;max-width:86%;background:var(--greenSoft);border-radius:18px 18px 4px 18px;padding:10px 14px;white-space:pre-wrap}
+.btn{height:50px;border-radius:25px!important;font-weight:600;display:flex!important;align-items:center;justify-content:center;gap:8px}
+.btn.g{background:var(--green)!important;color:#fff}
+.btn.l{background:var(--fill)!important}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dbar{position:absolute;left:0;right:0;bottom:0;padding:24px 18px calc(env(safe-area-inset-bottom) + 18px);background:linear-gradient(to bottom,var(--bg0),var(--bg) 40%);display:flex;gap:10px}
+.dbar button{flex:1;height:56px;border-radius:28px;font-weight:600;background:var(--surface);box-shadow:0 0 0 1px var(--hair)}
+.dbar .p{flex:1.3;background:var(--ink);color:var(--surface)}
+</style>
+<div id="detail" aria-hidden="true">
+  <div class="scr" id="dScr"></div>
+  <div class="dbar"><button id="dSnooze">Reporter d'1 h</button><button class="p" id="dDone">Marquer comme fait</button></div>
+</div>
+
+<style>
+#scrim{position:absolute;inset:0;background:rgba(20,16,12,.32);opacity:0;pointer-events:none;transition:opacity .3s;z-index:8}
+#scrim.on{opacity:1;pointer-events:auto}
+#sheet{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 12px);bottom:0;background:var(--surface);border-radius:30px 30px 0 0;transform:translateY(105%);transition:transform .45s cubic-bezier(.2,.85,.25,1);display:flex;flex-direction:column;z-index:9}
+#sheet.open{transform:none}
+.shd{padding:8px 18px 10px;border-bottom:1px solid var(--hair);display:flex;flex-direction:column;align-items:center;gap:8px}
+.grab{width:38px;height:5px;border-radius:3px;background:var(--line2)}
+.shd .r{width:100%;display:flex;justify-content:space-between;align-items:center}
+.shd button{font-size:17px;padding:8px 0}
+#sCancel{color:var(--muted)}#sSave{font-weight:700;color:var(--blue)}#sSave:disabled{color:var(--line2)}
+.sb{flex:1;overflow-y:auto;padding:18px 18px calc(env(safe-area-inset-bottom) + 40px);display:flex;flex-direction:column;gap:22px}
+#fTitle{border:none;background:none;font-size:25px;font-weight:600;letter-spacing:-.3px;padding:0;width:100%}
+#fNote{border:none;background:none;font-size:17px;line-height:1.45;color:var(--text2);padding:0;resize:none;width:100%;margin-top:6px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{display:flex!important;flex-direction:column;align-items:flex-start;gap:10px;padding:14px!important;border-radius:20px;border:2px solid transparent!important;background:var(--bg)!important;text-align:left}
+.tile i{width:36px;height:36px;border-radius:50%;color:#fff;display:grid;place-items:center}
+.tile b{font-size:15px;font-weight:600;display:block}.tile small{font-size:13px;color:var(--muted)}
+.panel{border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.panel input,.panel textarea{border:none;background:var(--surface);border-radius:14px;padding:12px 14px;font-size:16px;width:100%;resize:none}
+.rec{width:76px;height:76px;border-radius:50%!important;background:var(--blue)!important;color:#fff;display:grid!important;place-items:center;align-self:center;box-shadow:0 0 0 8px rgba(47,107,255,.15)}
+.stop{width:68px;height:68px;border-radius:50%!important;border:4px solid var(--blue)!important;background:var(--surface)!important;display:grid!important;place-items:center;align-self:center}
+.big{font-size:34px;font-weight:600;color:var(--blueText);text-align:center;font-variant-numeric:tabular-nums}
+.pill{height:38px;padding:0 16px!important;border-radius:19px!important;background:var(--surface)!important;font-size:14px;font-weight:500}
+.prev{width:100%;max-height:240px;object-fit:cover;border-radius:16px}
+.h3{font-size:18px;font-weight:600;margin:0 0 10px}
+.whens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.whens button{display:flex;justify-content:space-between;align-items:center;height:50px;padding:0 14px;border-radius:16px;background:var(--fill)}
+.whens button.on{background:var(--ink);color:var(--onInk)}
+.whens b{font-size:15px}.whens span{font-size:14px;opacity:.75}
+.fld{display:flex;justify-content:space-between;align-items:center;height:50px;padding:0 14px;border-radius:16px;background:var(--fill);margin-top:8px}
+.fld span{font-size:15px;font-weight:500;color:var(--text2)}
+.fld input{border:none;background:var(--surface);border-radius:10px;padding:6px 10px;font-size:16px;font-weight:600}
+.seg{display:flex;padding:4px;border-radius:16px;background:var(--fill);gap:4px}
+.seg button{flex:1;height:40px;border-radius:12px;font-size:14px;font-weight:500}
+.seg .on{background:var(--seg);box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:600}
+.hint{font-size:13px;color:var(--sec);line-height:1.4}
+</style>
+<div id="scrim"></div>
+<div id="sheet" aria-hidden="true">
+  <div class="shd"><span class="grab"></span><div class="r"><button id="sCancel">Annuler</button><b id="sHead">Nouveau rappel</b><button id="sSave" disabled>Ajouter</button></div></div>
+  <div class="sb" id="sBody">
+    <div>
+      <input id="fTitle" placeholder="Que faut-il vous rappeler ?" autocomplete="off">
+      <textarea id="fNote" rows="2" placeholder="Ajouter une note écrite…"></textarea>
+    </div>
+    <div class="tiles">
+      <button class="tile" data-tab="audio"><i style="background:#2F6BFF"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></i><span><b>Vocal</b><small id="stA">Enregistrer</small></span></button>
+      <button class="tile" data-tab="photo"><i style="background:#8E5CF0"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6.5" width="18" height="13.5" rx="3.5"/><circle cx="12" cy="13.2" r="3.6"/></svg></i><span><b>Photo</b><small id="stP">Ajouter</small></span></button>
+      <button class="tile" data-tab="wa"><i style="background:#2E9E68"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-11.6 7.1L4 20l1.4-4.2A8 8 0 1 1 20 11.5z"/></svg></i><span><b>WhatsApp</b><small id="stW">Message</small></span></button>
+    </div>
+    <div id="panel"></div>
+    <div>
+      <div class="h3 disp">Quand</div>
+      <div class="whens" id="whens"></div>
+      <label class="fld"><span>Date</span><input type="date" id="fDate"></label>
+      <label class="fld"><span>Heure</span><input type="time" id="fTime"></label>
+    </div>
+    <div>
+      <div class="h3 disp">Répéter</div>
+      <div class="seg" id="reps"></div>
+    </div>
+  </div>
+</div>
+<input type="file" id="photoIn" accept="image/*" hidden>
+<input type="file" id="audioIn" accept="audio/*" hidden>
+
+<style>
+#toast{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:0;right:0;display:flex;justify-content:center;pointer-events:none;transform:translateY(-24px);opacity:0;transition:transform .4s,opacity .3s;z-index:20}
+#toast.on{transform:none;opacity:1}
+#toast div{background:var(--ink);color:var(--onInk);border-radius:22px;padding:12px 18px;font-size:15px;font-weight:500;max-width:90%}
+#alarm{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 10px);background:var(--surface);border-radius:24px;box-shadow:0 12px 40px rgba(0,0,0,.25),0 0 0 1px var(--hair);padding:16px;display:none;flex-direction:column;gap:12px;z-index:19}
+#alarm.on{display:flex}
+#alarm .top{display:flex;gap:12px;align-items:center}
+#alarm .ic{width:40px;height:40px;border-radius:11px;background:var(--blue);color:#fff;display:grid;place-items:center}
+#alarm b{font-size:17px}#alarm small{display:block;color:var(--sec);font-size:14px}
+#alarm .a{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#alarm .a button{height:44px;border-radius:14px;background:var(--fill);font-weight:600;font-size:14px}
+#alarm .a .p{background:var(--blue);color:#fff}
+</style>
+<div id="toast"><div id="toastT"></div></div>
+<div id="alarm" role="alert">
+  <div class="top"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/></svg></span><div><b id="alT"></b><small id="alS"></small></div></div>
+  <div class="a"><button id="alSnz">+10 min</button><button id="alDone">Fait</button><button class="p" id="alOpen">Ouvrir</button></div>
+</div>
+</div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2, '0');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const fromYmd = s => { const [a, b, c] = s.split('-').map(Number); return new Date(a, b - 1, c); };
+const addDays = (s, n) => { const d = fromYmd(s); d.setDate(d.getDate() + n); return ymd(d); };
+const dueOf = r => { const d = fromYmd(r.date); const [h, m] = r.time.split(':').map(Number); d.setHours(h, m, 0, 0); return d; };
+const fmt = s => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + pad(s % 60); };
+const JOURS = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+const MOIS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const today = () => ymd(new Date());
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const dayLabel = s => { const t = today(); if (s === t) return "Aujourd'hui"; if (s === addDays(t, 1)) return 'Demain'; if (s === addDays(t, -1)) return 'Hier'; const d = fromYmd(s); return cap(JOURS[d.getDay()]) + ' ' + d.getDate() + ' ' + MOIS[d.getMonth()]; };
+const REP = { none: 'Jamais', daily: 'Tous les jours', weekly: 'Chaque semaine' };
+const ICON = {
+  mic: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+  wa: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-11.6 7.1L4 20l1.4-4.2A8 8 0 1 1 20 11.5z"/></svg>',
+  rep: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11V9a3 3 0 0 1 3-3h12l-3-3M20 13v2a3 3 0 0 1-3 3H5l3 3"/></svg>',
+  check: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  clock: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+  back: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+  send: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg>',
+  cal: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>'
+};
+
+/* ---------- stockage (IndexedDB, sur le téléphone) ---------- */
+let db = null, list = [];
+const openDB = () => new Promise((res, rej) => {
+  const q = indexedDB.open('rappelle-moi', 1);
+  q.onupgradeneeded = () => q.result.createObjectStore('r', { keyPath: 'id' });
+  q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error);
+});
+const store = m => db.transaction('r', m).objectStore('r');
+const req = q => new Promise((res, rej) => { q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+const save = async r => { if (!db) return; try { await req(store('readwrite').put(r)); } catch (e) { toast("Impossible d'enregistrer : " + e.message); } };
+const remove = async id => { if (!db) return; try { await req(store('readwrite').delete(id)); } catch (e) {} };
+
+const urls = new WeakMap();
+const urlOf = b => { if (!b) return ''; let u = urls.get(b); if (!u) { u = URL.createObjectURL(b); urls.set(b, u); } return u; };
+
+/* ---------- état ---------- */
+let day = today(), filter = 'all', detailId = null, editingId = null, panel = null;
+let draft = null;
+const blank = () => ({ title: '', note: '', audio: null, audioDur: 0, photo: null, waName: '', waPhone: '', waMsg: '', date: addDays(today(), 1), time: '09:00', repeat: 'none' });
+
+/* ---------- accueil ---------- */
+const match = r => filter === 'all' || (filter === 'audio' && r.audio) || (filter === 'photo' && r.photo) || (filter === 'note' && r.note) || (filter === 'wa' && r.waName);
+const sorted = () => [...list].sort((a, b) => dueOf(a) - dueOf(b));
+
+function card(r) {
+  const late = !r.done && dueOf(r) < new Date();
+  const t = today();
+  const when = (r.date === t ? '' : (day === t ? dayLabel(r.date) + ' · ' : '')) + r.time;
+  const col = r.done ? 'var(--ter)' : late ? 'var(--red)' : r.date === t ? 'var(--blue)' : 'var(--sec)';
+  return `<div class="row${r.done ? ' done' : ''}" data-id="${r.id}">
+    <button class="chk" data-chk="${r.id}" aria-label="${r.done ? 'Rouvrir' : 'Marquer comme fait'} : ${esc(r.title)}">${r.done ? ICON.check : ''}</button>
+    <div class="rb"><div class="c">
+      <div class="t">${esc(r.title)}</div>
+      ${r.note ? `<div class="nt">${esc(r.note)}</div>` : ''}
+      <div class="meta"><span style="color:${col};font-variant-numeric:tabular-nums">${late ? 'En retard · ' : ''}${esc(when)}</span>
+        ${r.audio ? `<span style="color:var(--blue)">${ICON.mic}${fmt(r.audioDur)}</span>` : ''}
+        ${r.waName ? `<span style="color:var(--greenText)">${ICON.wa}${esc(r.waName)}</span>` : ''}
+        ${r.repeat !== 'none' ? `<span>${ICON.rep}${REP[r.repeat]}</span>` : ''}
+      </div></div>
+      ${r.photo ? `<img class="thumb" src="${urlOf(r.photo)}" alt="">` : ''}
+    </div></div>`;
+}
+
+function renderHome() {
+  const t = today(), now = new Date();
+  const td = new Date();
+  $('#hDate').textContent = cap(JOURS[td.getDay()]) + ' ' + td.getDate() + ' ' + MOIS[td.getMonth()];
+  $('#hTitle').textContent = dayLabel(day);
+  const open = list.filter(r => !r.done && (day === t ? r.date <= t : r.date === day));
+  const wa = open.filter(r => r.waName).length;
+  $('#hSum').textContent = open.length ? open.length + ' rappel' + (open.length > 1 ? 's' : '') + ' à venir' + (wa ? ' · ' + wa + ' message' + (wa > 1 ? 's' : '') + ' WhatsApp' : '') : 'Aucun rappel en attente';
+
+  let w = '';
+  for (let i = 0; i < 7; i++) {
+    const s = addDays(t, i), d = fromYmd(s), on = s === day;
+    const has = list.some(r => !r.done && r.date === s);
+    w += `<button class="${on ? 'on' : ''}" data-day="${s}" aria-label="${dayLabel(s)}"><span class="l">${JOURS[d.getDay()][0].toUpperCase()}</span><span class="n" style="color:${on ? '' : i === 0 ? 'var(--blue)' : ''}">${d.getDate()}</span><span class="dot" style="background:${has ? (on ? 'var(--onInk)' : 'var(--blue)') : 'transparent'}"></span></button>`;
+  }
+  $('#week').innerHTML = w;
+
+  $('#chips').innerHTML = [['all','Tous'],['audio','Vocal'],['photo','Photo'],['note','Note'],['wa','WhatsApp']]
+    .map(([k, l]) => `<button class="${filter === k ? 'on' : ''}" data-f="${k}">${l}</button>`).join('');
+
+  const all = sorted();
+  const groups = day === t
+    ? [["Aujourd'hui", r => r.date <= t, 'var(--blue)'], ['Demain', r => r.date === addDays(t, 1)], ['Plus tard', r => r.date > addDays(t, 1)]]
+    : [[dayLabel(day), r => r.date === day]];
+  let h = '';
+  for (const [label, fn, color] of groups) {
+    const items = all.filter(r => !r.done && fn(r) && match(r));
+    if (items.length) h += `<div class="sec"><div class="h"><b class="disp" style="color:${color || 'var(--ink)'}">${label}</b><span>${items.length}</span></div><div class="list">${items.map(card).join('')}</div></div>`;
+  }
+  const done = all.filter(r => r.done && r.date === day && match(r));
+  if (done.length) h += `<div class="sec"><div class="h"><b class="disp" style="color:var(--muted)">Terminés</b><span>${done.length}</span></div><div class="list">${done.map(card).join('')}</div></div>`;
+  $('#sections').innerHTML = h || `<div class="empty"><b class="disp">Rien de prévu</b><span>Touchez + ou le micro pour ajouter un rappel.</span></div>`;
+}
+
+$('#week').addEventListener('click', e => { const b = e.target.closest('[data-day]'); if (b) { day = b.dataset.day; renderHome(); } });
+$('#chips').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { filter = b.dataset.f; renderHome(); } });
+$('#sections').addEventListener('click', e => {
+  const c = e.target.closest('[data-chk]');
+  if (c) { e.stopPropagation(); toggleDone(+c.dataset.chk); return; }
+  const r = e.target.closest('.row'); if (r) openDetail(+r.dataset.id);
+});
+
+/* ---------- actions ---------- */
+const byId = id => list.find(r => r.id === id);
+function toggleDone(id) {
+  const r = byId(id); if (!r) return;
+  if (!r.done && r.repeat !== 'none') {
+    const step = r.repeat === 'daily' ? 1 : 7;
+    do { r.date = addDays(r.date, step); } while (dueOf(r) <= new Date());
+    r.alerted = null; save(r); renderAll();
+    toast('Prochain rappel : ' + dayLabel(r.date).toLowerCase() + ' à ' + r.time); return;
+  }
+  r.done = !r.done; save(r); renderAll();
+  if (r.done) toast('Fait : ' + r.title);
+}
+function snooze(id, mins) {
+  const r = byId(id); if (!r) return;
+  const base = new Date(Math.max(Date.now(), dueOf(r).getTime()));
+  base.setMinutes(base.getMinutes() + mins);
+  r.date = ymd(base); r.time = pad(base.getHours()) + ':' + pad(base.getMinutes()); r.alerted = null; r.done = false;
+  save(r); renderAll(); toast('Reporté à ' + r.time + (r.date === today() ? '' : ' (' + dayLabel(r.date).toLowerCase() + ')'));
+}
+
+/* ---------- détail ---------- */
+const waLink = r => 'https://wa.me/' + (r.waPhone || '').replace(/\D/g, '') + '?text=' + encodeURIComponent(r.waMsg || r.title);
+function openDetail(id) {
+  detailId = id; renderDetail();
+  $('#detail').classList.add('open'); $('#detail').setAttribute('aria-hidden', 'false');
+}
+function closeDetail() { detailId = null; $('#detail').classList.remove('open'); $('#detail').setAttribute('aria-hidden', 'true'); document.querySelectorAll('#dScr audio').forEach(a => a.pause()); }
+function renderDetail() {
+  const r = byId(detailId); if (!r) { closeDetail(); return; }
+  $('#dScr').innerHTML = `
+    <button class="back" id="dBack">${ICON.back}Rappels</button>
+    <div class="dh">
+      <h2 class="disp" style="text-decoration:${r.done ? 'line-through' : 'none'}">${esc(r.title)}</h2>
+      <div class="w"><span>${ICON.clock}${esc(dayLabel(r.date))} · ${r.time}</span>${r.repeat !== 'none' ? `<span>${ICON.rep}${REP[r.repeat]}</span>` : ''}</div>
+      ${r.note ? `<div class="n">${esc(r.note)}</div>` : ''}
+    </div>
+    <div class="cards">
+      ${r.audio ? `<div class="card"><div class="lbl" style="color:var(--blueText)">Mémo vocal · ${fmt(r.audioDur)}</div><audio controls preload="metadata" src="${urlOf(r.audio)}"></audio></div>` : ''}
+      ${r.photo ? `<img class="photo" src="${urlOf(r.photo)}" alt="Photo du rappel">` : ''}
+      ${r.waName ? `<div class="card"><div><div class="lbl" style="color:var(--greenText)">Message WhatsApp</div><div style="font-size:17px;font-weight:600">${esc(r.waName)}${r.waPhone ? ' · ' + esc(r.waPhone) : ''}</div></div>
+        <div class="bubble" style="color:var(--ink)">${esc(r.waMsg || r.title)}</div>
+        <a class="btn g" style="text-decoration:none" href="${esc(waLink(r))}" target="_blank" rel="noopener">${ICON.send}Ouvrir dans WhatsApp</a>
+        <div class="hint">WhatsApp s'ouvre avec le message prêt : appuyez sur Envoyer.${r.waPhone ? '' : ' Sans numéro, vous choisirez le contact dans WhatsApp.'}</div></div>` : ''}
+      <button class="btn l" id="dCal">${ICON.cal}Ajouter au Calendrier (alerte fiable)</button>
+      <div class="acts"><button class="btn l" id="dEdit">Modifier</button><button class="btn l" id="dDel" style="color:var(--red)">Supprimer</button></div>
+    </div>`;
+  $('#dDone').textContent = r.done ? 'Rouvrir' : (r.repeat !== 'none' ? 'Fait · suivant' : 'Marquer comme fait');
+  $('#dBack').onclick = closeDetail;
+  $('#dCal').onclick = () => addToCalendar(r);
+  $('#dEdit').onclick = () => openSheet(null, false, r);
+  $('#dDel').onclick = () => { if (confirm('Supprimer « ' + r.title + ' » ?')) { list = list.filter(x => x.id !== r.id); remove(r.id); closeDetail(); renderAll(); toast('Rappel supprimé'); } };
+}
+$('#dSnooze').onclick = () => detailId && snooze(detailId, 60);
+$('#dDone').onclick = () => { if (!detailId) return; const id = detailId; closeDetail(); toggleDone(id); };
+
+/* ---------- Calendrier (.ics avec alarme) ---------- */
+function addToCalendar(r) {
+  const d = dueOf(r), e = new Date(d.getTime() + 15 * 60000);
+  const st = x => x.getFullYear() + pad(x.getMonth() + 1) + pad(x.getDate()) + 'T' + pad(x.getHours()) + pad(x.getMinutes()) + '00';
+  const now = new Date(), utc = now.getUTCFullYear() + pad(now.getUTCMonth() + 1) + pad(now.getUTCDate()) + 'T' + pad(now.getUTCHours()) + pad(now.getUTCMinutes()) + pad(now.getUTCSeconds()) + 'Z';
+  const tx = s => String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+  const desc = [r.note, r.waName ? 'WhatsApp à ' + r.waName + ' : ' + (r.waMsg || r.title) : '', r.audio ? 'Mémo vocal dans Rappelle-moi' : ''].filter(Boolean).join('\n');
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Rappelle-moi//FR', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
+    'UID:rappel-' + r.id + '-' + Date.now() + '@rappelle-moi', 'DTSTAMP:' + utc, 'DTSTART:' + st(d), 'DTEND:' + st(e),
+    'SUMMARY:' + tx(r.title), desc ? 'DESCRIPTION:' + tx(desc) : '',
+    r.repeat === 'daily' ? 'RRULE:FREQ=DAILY' : r.repeat === 'weekly' ? 'RRULE:FREQ=WEEKLY' : '',
+    'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + tx(r.title), 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].filter(Boolean);
+  const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'rappel.ics';
+  document.body.appendChild(a); a.click(); a.remove();
+  toast('Touchez « Ajouter » dans la fenêtre du Calendrier');
+}
+
+/* ---------- feuille nouveau / modifier ---------- */
+const WHENS = () => {
+  const n = new Date(), in1 = new Date(n.getTime() + 3600000), t = today();
+  return [
+    { k: '1h', label: 'Dans 1 h', date: ymd(in1), time: pad(in1.getHours()) + ':' + pad(in1.getMinutes()) },
+    { k: 'soir', label: 'Ce soir', date: n.getHours() >= 19 ? addDays(t, 1) : t, time: '19:00' },
+    { k: 'demain', label: 'Demain', date: addDays(t, 1), time: '09:00' },
+    { k: 'sem', label: 'Dans 1 sem.', date: addDays(t, 7), time: '09:00' }
+  ];
+};
+function openSheet(tab, recNow, r) {
+  stopRec(true);
+  editingId = r ? r.id : null;
+  draft = r ? { title: r.title, note: r.note, audio: r.audio, audioDur: r.audioDur, photo: r.photo, waName: r.waName || '', waPhone: r.waPhone || '', waMsg: r.waMsg || '', date: r.date, time: r.time, repeat: r.repeat } : blank();
+  if (!r && day !== today()) draft.date = day;
+  panel = tab;
+  $('#sHead').textContent = r ? 'Modifier' : 'Nouveau rappel';
+  $('#sSave').textContent = r ? 'Enregistrer' : 'Ajouter';
+  $('#fTitle').value = draft.title; $('#fNote').value = draft.note;
+  $('#fDate').value = draft.date; $('#fTime').value = draft.time;
+  renderSheet();
+  $('#sheet').classList.add('open'); $('#scrim').classList.add('on'); $('#sheet').setAttribute('aria-hidden', 'false');
+  $('#sBody').scrollTop = 0;
+  if (recNow) startRec();
+  else if (tab === 'photo') $('#photoIn').click();
+}
+function closeSheet() {
+  stopRec(true);
+  document.querySelectorAll('#panel audio').forEach(a => a.pause());
+  $('#sheet').classList.remove('open'); $('#scrim').classList.remove('on'); $('#sheet').setAttribute('aria-hidden', 'true');
+}
+const canSave = () => draft && !recording() && !!(draft.title.trim() || draft.note.trim() || draft.audio || draft.photo || draft.waName.trim());
+
+function renderSheet() {
+  const tiles = document.querySelectorAll('.tile');
+  const st = { audio: [recording() ? 'Enregistre…' : draft.audio ? fmt(draft.audioDur) : 'Enregistrer', !!draft.audio || recording(), 'var(--blue)', 'var(--blueSoft)', 'var(--blueText)'],
+    photo: [draft.photo ? '1 photo' : 'Ajouter', !!draft.photo, 'var(--purple)', 'var(--purpleSoft)', 'var(--purpleText)'],
+    wa: [draft.waName || 'Message', !!draft.waName, 'var(--green)', 'var(--greenSoft)', 'var(--greenText)'] };
+  tiles.forEach(t => {
+    const [label, has, col, soft, txt] = st[t.dataset.tab];
+    t.style.borderColor = panel === t.dataset.tab ? col : 'transparent';
+    t.style.background = panel === t.dataset.tab || has ? soft : 'var(--bg)';
+    const sm = t.querySelector('small'); sm.textContent = label; sm.style.color = has ? txt : 'var(--muted)';
+  });
+
+  let p = '';
+  if (panel === 'audio') {
+    if (recording()) p = `<div class="panel" style="background:var(--bluePanel);align-items:center"><div class="big" id="recTime">0:00</div><div class="hint">Enregistrement en cours…</div><button class="stop" id="pStop" aria-label="Arrêter l'enregistrement"><span style="width:24px;height:24px;border-radius:6px;background:var(--blue)"></span></button></div>`;
+    else if (draft.audio) p = `<div class="panel" style="background:var(--bluePanel)"><audio controls src="${urlOf(draft.audio)}" style="width:100%"></audio><div style="display:flex;gap:8px"><button class="pill" id="pRedo">Réenregistrer</button><button class="pill" id="pDelA" style="color:var(--blueText)">Supprimer</button></div></div>`;
+    else p = `<div class="panel" style="background:var(--bluePanel);align-items:center"><button class="rec" id="pRec" aria-label="Enregistrer un mémo"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><div class="hint">Touchez pour enregistrer un mémo vocal</div></div>`;
+  } else if (panel === 'photo') {
+    p = `<div class="panel" style="background:var(--purplePanel)">${draft.photo ? `<img class="prev" src="${urlOf(draft.photo)}" alt="Photo choisie">` : ''}
+      <button class="btn" id="pPick" style="background:var(--purple);color:#fff">${draft.photo ? 'Changer la photo' : 'Prendre ou choisir une photo'}</button>
+      ${draft.photo ? '<button class="pill" id="pDelP" style="align-self:flex-start;color:var(--purpleText)">Retirer la photo</button>' : ''}</div>`;
+  } else if (panel === 'wa') {
+    p = `<div class="panel" style="background:var(--greenPanel)"><div class="lbl" style="color:var(--greenText)">Destinataire</div>
+      <input id="wName" placeholder="Nom (ex. Maman)" value="${esc(draft.waName)}" autocomplete="off">
+      <input id="wPhone" type="tel" inputmode="tel" placeholder="Numéro avec indicatif (ex. +212 6…)" value="${esc(draft.waPhone)}">
+      <textarea id="wMsg" rows="3" placeholder="Votre message WhatsApp…">${esc(draft.waMsg)}</textarea>
+      <div class="hint">À l'heure du rappel, l'appli vous propose d'ouvrir WhatsApp avec ce message prêt. L'envoi se fait d'un toucher.</div></div>`;
+  }
+  $('#panel').innerHTML = p;
+  if (panel === 'audio') {
+    $('#pRec') && ($('#pRec').onclick = startRec);
+    $('#pStop') && ($('#pStop').onclick = () => stopRec(false));
+    $('#pRedo') && ($('#pRedo').onclick = () => { draft.audio = null; startRec(); });
+    $('#pDelA') && ($('#pDelA').onclick = () => { draft.audio = null; draft.audioDur = 0; renderSheet(); });
+  } else if (panel === 'photo') {
+    $('#pPick').onclick = () => $('#photoIn').click();
+    $('#pDelP') && ($('#pDelP').onclick = () => { draft.photo = null; renderSheet(); });
+  } else if (panel === 'wa') {
+    $('#wName').oninput = e => { draft.waName = e.target.value; if (!draft.waMsg && draft.title) { draft.waMsg = 'Petit rappel : ' + draft.title; $('#wMsg').value = draft.waMsg; } updTiles(); };
+    $('#wPhone').oninput = e => { draft.waPhone = e.target.value; };
+    $('#wMsg').oninput = e => { draft.waMsg = e.target.value; };
+  }
+
+  const ws = WHENS();
+  $('#whens').innerHTML = ws.map(w => `<button class="${draft.date === w.date && draft.time === w.time ? 'on' : ''}" data-w="${w.k}"><b>${w.label}</b><span>${w.time}</span></button>`).join('');
+  $('#reps').innerHTML = Object.entries(REP).map(([k, l]) => `<button class="${draft.repeat === k ? 'on' : ''}" data-rep="${k}">${l}</button>`).join('');
+  $('#sSave').disabled = !canSave();
+}
+function updTiles() {
+  const sm = $('#stW'); sm.textContent = draft.waName || 'Message'; sm.style.color = draft.waName ? 'var(--greenText)' : 'var(--muted)';
+  $('#sSave').disabled = !canSave();
+}
+document.querySelectorAll('.tile').forEach(t => t.onclick = () => { panel = panel === t.dataset.tab ? null : t.dataset.tab; renderSheet(); if (panel === 'photo' && !draft.photo) $('#photoIn').click(); });
+$('#fTitle').oninput = e => { draft.title = e.target.value; $('#sSave').disabled = !canSave(); };
+$('#fNote').oninput = e => { draft.note = e.target.value; $('#sSave').disabled = !canSave(); };
+$('#fDate').onchange = e => { if (e.target.value) { draft.date = e.target.value; renderSheet(); } };
+$('#fTime').onchange = e => { if (e.target.value) { draft.time = e.target.value; renderSheet(); } };
+$('#whens').onclick = e => { const b = e.target.closest('[data-w]'); if (!b) return; const w = WHENS().find(x => x.k === b.dataset.w); draft.date = w.date; draft.time = w.time; $('#fDate').value = w.date; $('#fTime').value = w.time; renderSheet(); };
+$('#reps').onclick = e => { const b = e.target.closest('[data-rep]'); if (b) { draft.repeat = b.dataset.rep; renderSheet(); } };
+$('#sCancel').onclick = closeSheet;
+$('#scrim').onclick = closeSheet;
+
+$('#sSave').onclick = async () => {
+  if (!canSave()) return;
+  const d = draft;
+  const title = d.title.trim() || (d.waName.trim() ? 'Message à ' + d.waName.trim() : d.audio ? 'Mémo vocal' : d.photo ? 'Photo à revoir' : d.note.trim().slice(0, 40));
+  const base = editingId ? byId(editingId) : { id: Date.now(), done: false, created: Date.now() };
+  const r = Object.assign(base, { title, note: d.note.trim(), audio: d.audio, audioDur: d.audioDur, photo: d.photo,
+    waName: d.waName.trim(), waPhone: d.waPhone.trim(), waMsg: d.waMsg.trim(), date: d.date, time: d.time, repeat: d.repeat, alerted: null });
+  if (!editingId) list.push(r);
+  await save(r);
+  const wasEdit = !!editingId;
+  closeSheet();
+  day = r.date >= today() && r.date <= addDays(today(), 6) && day !== today() ? r.date : day;
+  filter = 'all';
+  renderAll();
+  toast((wasEdit ? 'Rappel modifié · ' : 'Rappel ajouté · ') + dayLabel(r.date) + ' à ' + r.time);
+};
+
+/* ---------- photo ---------- */
+const shrink = file => new Promise(res => {
+  const u = URL.createObjectURL(file), img = new Image();
+  img.onload = () => {
+    const k = Math.min(1, 1400 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+    c.toBlob(b => res(b || file), 'image/jpeg', 0.82);
+  };
+  img.onerror = () => { URL.revokeObjectURL(u); res(file); };
+  img.src = u;
+});
+$('#photoIn').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f || !draft) return;
+  draft.photo = await shrink(f); panel = 'photo'; renderSheet();
+};
+
+/* ---------- mémo vocal (micro réel) ---------- */
+let rec = null, chunks = [], recStart = 0, recTimer = null, stream = null, discard = false;
+const recording = () => !!rec;
+async function startRec() {
+  if (!window.MediaRecorder || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('#audioIn').click(); return; }
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch (e) { toast('Micro refusé. Autorisez-le dans Réglages › Safari › Micro.'); panel = 'audio'; renderSheet(); return; }
+  const type = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/aac'].find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || '';
+  try { rec = new MediaRecorder(stream, type ? { mimeType: type } : undefined); }
+  catch (e) { rec = new MediaRecorder(stream); }
+  chunks = []; discard = false;
+  rec.ondataavailable = ev => { if (ev.data && ev.data.size) chunks.push(ev.data); };
+  rec.onstop = () => {
+    const mt = (rec && rec.mimeType) || type || 'audio/mp4';
+    const dur = (Date.now() - recStart) / 1000;
+    stream && stream.getTracks().forEach(t => t.stop());
+    rec = null; clearInterval(recTimer);
+    if (!discard && draft && chunks.length) { draft.audio = new Blob(chunks, { type: mt }); draft.audioDur = Math.max(1, dur); }
+    if (draft) renderSheet();
+  };
+  rec.start(250); recStart = Date.now(); panel = 'audio';
+  renderSheet();
+  recTimer = setInterval(() => { const el = $('#recTime'); if (el) el.textContent = fmt((Date.now() - recStart) / 1000); }, 250);
+}
+function stopRec(drop) {
+  clearInterval(recTimer);
+  if (rec && rec.state !== 'inactive') { discard = !!drop; rec.stop(); }
+}
+$('#audioIn').onchange = e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f || !draft) return;
+  draft.audio = f; draft.audioDur = 0; panel = 'audio';
+  const a = new Audio(); a.preload = 'metadata'; a.src = urlOf(f);
+  a.onloadedmetadata = () => { if (isFinite(a.duration)) { draft.audioDur = a.duration; renderSheet(); } };
+  renderSheet();
+};
+
+/* ---------- boutons du bas ---------- */
+$('#bNew').onclick = () => { unlockSound(); openSheet(null, false); setTimeout(() => $('#fTitle').focus(), 350); };
+$('#bMic').onclick = () => { unlockSound(); openSheet('audio', true); };
+$('#bPhoto').onclick = () => { unlockSound(); openSheet('photo', false); };
+
+/* ---------- alerte quand l'appli est ouverte ---------- */
+let actx = null, alarmId = null;
+function unlockSound() { try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) {} }
+function beep() {
+  if (!actx) return;
+  try { [0, 0.25, 0.5].forEach(t => { const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = 880; o.connect(g); g.connect(actx.destination); g.gain.setValueAtTime(0.0001, actx.currentTime + t); g.gain.exponentialRampToValueAtTime(0.3, actx.currentTime + t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + t + 0.2); o.start(actx.currentTime + t); o.stop(actx.currentTime + t + 0.22); }); } catch (e) {}
+}
+document.addEventListener('touchstart', unlockSound, { once: true, passive: true });
+document.addEventListener('click', unlockSound, { once: true });
+function checkDue() {
+  if (alarmId) return;
+  const now = Date.now();
+  const r = sorted().find(x => !x.done && dueOf(x).getTime() <= now && now - dueOf(x).getTime() < 12 * 3600000 && x.alerted !== x.date + ' ' + x.time);
+  if (!r) return;
+  r.alerted = r.date + ' ' + r.time; save(r);
+  alarmId = r.id;
+  $('#alT').textContent = r.title;
+  $('#alS').textContent = r.waName ? 'Message WhatsApp pour ' + r.waName : (r.note || (r.audio ? 'Mémo vocal · ' + fmt(r.audioDur) : 'Rappel · ' + r.time));
+  $('#alarm').classList.add('on'); beep();
+  if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+  renderHome();
+}
+const closeAlarm = () => { $('#alarm').classList.remove('on'); alarmId = null; setTimeout(checkDue, 500); };
+$('#alSnz').onclick = () => { const id = alarmId; closeAlarm(); snooze(id, 10); };
+$('#alDone').onclick = () => { const id = alarmId; closeAlarm(); toggleDone(id); };
+$('#alOpen').onclick = () => { const id = alarmId; closeAlarm(); closeSheet(); openDetail(id); };
+
+/* ---------- toast ---------- */
+let toastTo = null;
+function toast(m) { $('#toastT').textContent = m; $('#toast').classList.add('on'); clearTimeout(toastTo); toastTo = setTimeout(() => $('#toast').classList.remove('on'), 2600); }
+
+function renderAll() { renderHome(); if (detailId) renderDetail(); }
+
+/* ---------- démarrage ---------- */
+let lastDay = today();
+async function start() {
+  renderHome();
+  try {
+    db = await openDB();
+    list = (await req(store('readonly').getAll())) || [];
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  } catch (e) {
+    db = null; toast("Stockage indisponible : les rappels ne seront pas gardés. Ouvrez l'appli depuis l'icône de l'écran d'accueil.");
+  }
+  renderHome();
+  checkDue();
+  setInterval(() => { if (today() !== lastDay) { if (day === lastDay) day = today(); lastDay = today(); } renderHome(); checkDue(); }, 20000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (today() !== lastDay) { day = today(); lastDay = today(); } renderAll(); checkDue(); } });
+}
+start();
+}
+</script>
+</body>
+</html>
