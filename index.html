@@ -332,6 +332,7 @@ function snooze(id, mins) {
 }
 
 /* ---------- détail ---------- */
+const shortcutLink = r => 'shortcuts://run-shortcut?name=' + encodeURIComponent('Rappelle-moi') + '&input=text&text=' + encodeURIComponent(r.title + ' — ' + dayLabel(r.date).toLowerCase() + ' à ' + r.time + (r.note ? ' · ' + r.note : ''));
 const waLink = r => 'https://wa.me/' + (r.waPhone || '').replace(/\D/g, '') + '?text=' + encodeURIComponent(r.waMsg || r.title);
 function openDetail(id) {
   detailId = id; renderDetail();
@@ -355,6 +356,7 @@ function renderDetail() {
         <a class="btn g" style="text-decoration:none" href="${esc(waLink(r))}" target="_blank" rel="noopener">${ICON.send}Ouvrir dans WhatsApp</a>
         <div class="hint">WhatsApp s'ouvre avec le message prêt : appuyez sur Envoyer.${r.waPhone ? '' : ' Sans numéro, vous choisirez le contact dans WhatsApp.'}</div></div>` : ''}
       <button class="btn l" id="dCal">${ICON.cal}Ajouter au Calendrier (alerte fiable)</button>
+      <a class="btn l" style="text-decoration:none;color:var(--ink)" href="${esc(shortcutLink(r))}">${ICON.check}Envoyer vers Rappels d'Apple</a>
       <div class="acts"><button class="btn l" id="dEdit">Modifier</button><button class="btn l" id="dDel" style="color:var(--red)">Supprimer</button></div>
     </div>`;
   $('#dDone').textContent = r.done ? 'Rouvrir' : (r.repeat !== 'none' ? 'Fait · suivant' : 'Marquer comme fait');
